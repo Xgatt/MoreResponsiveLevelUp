@@ -6,8 +6,6 @@ using Kingmaker.UI.MVVM._VM.Other.NestedSelectionGroup;
 using Kingmaker.UI.MVVM._VM.Tooltip.Templates;
 using Kingmaker.UI.MVVM._VM.Tooltip.Utils;
 using Owlcat.Runtime.UI.Tooltips;
-using System;
-using UnityEngine;
 using UnityModManagerNet;
 
 namespace MoreResponsiveLevelUp
@@ -22,45 +20,9 @@ namespace MoreResponsiveLevelUp
 
             var harmony = new Harmony(modEntry.Info.Id);
             harmony.PatchAll();
-            HitchLogger.Install();
 
             Log.Log("Patches applied - class and feat details now update on click, not hover");
             return true;
-        }
-    }
-    public class HitchLogger : MonoBehaviour
-    {
-        float m_LastTime;
-        int m_LastGcCount;
-
-        public static void Install()
-        {
-            var go = new GameObject("NoDetailsUpdateOnHover.HitchLogger");
-            UnityEngine.Object.DontDestroyOnLoad(go);   // survive scene/area changes
-            go.AddComponent<HitchLogger>();
-        }
-
-        void Start()
-        {
-            m_LastTime = Time.realtimeSinceStartup;
-            m_LastGcCount = GC.CollectionCount(0);
-        }
-
-        void Update()   // Unity calls this once per frame
-        {
-            float now = Time.realtimeSinceStartup;
-            float frameMs = (now - m_LastTime) * 1000f;
-            m_LastTime = now;
-
-            int gcCount = GC.CollectionCount(0);
-            int gcsThisFrame = gcCount - m_LastGcCount;
-            m_LastGcCount = gcCount;
-
-            if (frameMs > 250f)
-            {
-                long heapMb = GC.GetTotalMemory(false) / (1024 * 1024);
-                Main.Log.Log($"HITCH {frameMs:F0} ms | GCs during it: {gcsThisFrame} | heap {heapMb} MB");
-            }
         }
     }
 
