@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net481</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <WrathPath Condition="'$(WrathPath)' == ''">D:\SteamLibrary2\steamapps\common\Pathfinder Second Adventure</WrathPath>
+    <Managed>$(WrathPath)\Wrath_Data\Managed</Managed>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Game code deps -->
+    <Reference Include="$(Managed)\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="$(Managed)\Owlcat.Runtime.UI.dll" Private="false" />
+    <Reference Include="$(Managed)\Owlcat.Runtime.Core.dll" Private="false" />
+    <Reference Include="$(Managed)\UniRx.dll" Private="false" />
+    <!-- Unity -->
+    <Reference Include="$(Managed)\UnityEngine.dll" Private="false" />
+    <Reference Include="$(Managed)\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="$(Managed)\UnityEngine.UI.dll" Private="false" />
+    <!-- UMM and Harmony -->
+    <Reference Include="$(Managed)\UnityModManager\UnityModManager.dll" Private="false" />
+    <Reference Include="$(Managed)\UnityModManager\0Harmony.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="DeployToGame" AfterTargets="Build">
+    <ItemGroup>
+      <ModFiles Include="$(TargetPath);Info.json" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ModFiles)" DestinationFolder="$(WrathPath)\Mods\$(AssemblyName)" />
+  </Target>
+
+</Project>

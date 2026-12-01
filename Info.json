@@ -1,0 +1,9 @@
+{
+    "Id": "MoreResponsiveLevelUp",
+    "DisplayName": "More Responsive Level-Up Screen",
+    "Author": "Xgatt",
+    "Version": "0.1.0",
+    "ManagerVersion": "0.23.0",
+    "AssemblyName": "MoreResponsiveLevelUp.dll",
+    "EntryMethod": "MoreResponsiveLevelUp.Main.Load"
+  }
