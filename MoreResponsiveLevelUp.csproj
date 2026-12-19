@@ -12,11 +12,13 @@
     <Reference Include="$(Managed)\Assembly-CSharp.dll" Private="false" />
     <Reference Include="$(Managed)\Owlcat.Runtime.UI.dll" Private="false" />
     <Reference Include="$(Managed)\Owlcat.Runtime.Core.dll" Private="false" />
+    <Reference Include="$(Managed)\Owlcat.Runtime.UniRx.dll" Private="false" />
     <Reference Include="$(Managed)\UniRx.dll" Private="false" />
     <!-- Unity -->
     <Reference Include="$(Managed)\UnityEngine.dll" Private="false" />
     <Reference Include="$(Managed)\UnityEngine.CoreModule.dll" Private="false" />
     <Reference Include="$(Managed)\UnityEngine.UI.dll" Private="false" />
+    <Reference Include="$(Managed)\UnityEngine.IMGUIModule.dll" Private="false" />
     <!-- UMM and Harmony -->
     <Reference Include="$(Managed)\UnityModManager\UnityModManager.dll" Private="false" />
     <Reference Include="$(Managed)\UnityModManager\0Harmony.dll" Private="false" />

@@ -1,6 +1,7 @@
 using HarmonyLib;
 using Kingmaker.UI.MVVM._PCView.CharGen.Phases.Class;
 using Kingmaker.UI.MVVM._PCView.CharGen.Phases.FeatureSelector;
+using Kingmaker.UI.MVVM._PCView.CharGen.Phases.Race;
 using Kingmaker.UI.MVVM._VM.CharGen.Phases.FeatureSelector;
 using Kingmaker.UI.MVVM._VM.Other.NestedSelectionGroup;
 using Kingmaker.UI.MVVM._VM.Tooltip.Templates;
@@ -20,8 +21,33 @@ namespace MoreResponsiveLevelUp
 
             var harmony = new Harmony(modEntry.Info.Id);
             harmony.PatchAll();
+            #if DEBUG
+                modEntry.OnGUI = entry =>
+                {
+                    KeepRoadmapRowsData.Enabled = UnityEngine.GUILayout.Toggle(
+                        KeepRoadmapRowsData.Enabled,
+                        " Progression roadmap: redraw only the rows that changed"
+                    );
+                    MergeFeatureRebuilds.Enabled = UnityEngine.GUILayout.Toggle(
+                        MergeFeatureRebuilds.Enabled,
+                        " Changing a pick: rebuild the preview only once"
+                    );
+                    LevelUpLeakFix.Enabled = UnityEngine.GUILayout.Toggle(
+                        LevelUpLeakFix.Enabled,
+                        " Leak fix: free the level-up controller when the screen closes (applies next time level-up opens)"
+                    );
+                    BatchSpellKenningUpdates.Enabled = UnityEngine.GUILayout.Toggle(
+                        BatchSpellKenningUpdates.Enabled,
+                        " Spell Kenning (TTT): rebuild once per preview instead of once per spell"
+                    );
+                    KeepRoadmapActive.Enabled = UnityEngine.GUILayout.Toggle(
+                        KeepRoadmapActive.Enabled,
+                        " Roadmap: hide it instead of switching it off when you change pages"
+                    );
+                };
+            #endif
 
-            Log.Log("Patches applied - class and feat details now update on click, not hover");
+            Log.Log("Patches applied - class, feat and race details now update on click, not hover");
             return true;
         }
     }
@@ -45,12 +71,30 @@ namespace MoreResponsiveLevelUp
     }
 
     /*********************************************************************/
+    /************************** RACE SELECTION ***************************/
+    /*********************************************************************/
+
+    // Hover over a race: do nothing
+    [HarmonyPatch(typeof(CharGenRaceSelectorItemPCView), nameof(CharGenRaceSelectorItemPCView.OnPointerEnter))]
+    static class NoDetailsOnRaceHover
+    {
+        static bool Prefix() => false;
+    }
+
+    // Leaving the race: don't rebuild details
+    [HarmonyPatch(typeof(CharGenRacePhaseDetailedPCView), "OnPointerExit")]
+    static class NoRacePanelResetOnExit
+    {
+        static bool Prefix() => false;
+    }
+
+    /*********************************************************************/
     /************************** FEAT SELECTION ***************************/
     /*********************************************************************/
 
     // Hover over a feat: do nothing
     [HarmonyPatch(typeof(CharGenFeatureSelectorItemPCView),
-                  nameof(CharGenFeatureSelectorItemPCView.OnPointerEnter))]
+                     nameof(CharGenFeatureSelectorItemPCView.OnPointerEnter))]
     static class NoDetailsOnFeatHover
     {
         static bool Prefix() => false;
@@ -59,7 +103,7 @@ namespace MoreResponsiveLevelUp
     // Right-click a feat: show the info window for this feat, not whatever's
     // been selected on the details window
     [HarmonyPatch(typeof(CharGenFeatureSelectorItemVM),
-                  nameof(CharGenFeatureSelectorItemVM.TryShowTooltipInfoWindow))]
+                     nameof(CharGenFeatureSelectorItemVM.TryShowTooltipInfoWindow))]
     static class FeatRightClickShowsThisFeat
     {
         static bool Prefix(CharGenFeatureSelectorItemVM __instance)
