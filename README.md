@@ -45,6 +45,6 @@ So generally the process went like this:
 - Based on what I find, design a fix and try it out.
 
 ## Building
-Needs .NET SDK. Set your game folder if it differs from the default:
+Needs .NET SDK 9 or newer. Reads the game folder automatically from `Player.log`, so run the game once first. Building also installs the mod into the game.
 
-    dotnet build -c Release -p:WrathPath="C:\path\to\Pathfinder Second Adventure"
+  dotnet build MoreResponsiveLevelUp -c Release

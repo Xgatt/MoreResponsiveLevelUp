@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
 using Kingmaker.UnitLogic.Class.LevelUp;
@@ -41,7 +39,7 @@ namespace MoreResponsiveLevelUp
 
     }
 
-    [HarmonyPatch(typeof(LevelUpController), "ApplyLevelUpActions")]
+    [HarmonyPatch(typeof(LevelUpController), nameof(LevelUpController.ApplyLevelUpActions))]
     static class BatchSpellKenningUpdates_ApplyLevelUpActions
     {
         static bool Prepare() => BatchSpellKenningUpdates.UpdateConversions != null;

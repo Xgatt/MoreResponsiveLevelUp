@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using HarmonyLib;
 using Kingmaker.UnitLogic.Class.LevelUp;
 using Owlcat.Runtime.UniRx;
@@ -34,44 +32,35 @@ namespace MoreResponsiveLevelUp
         public static bool Enabled = true;
 
         static readonly Dictionary<LevelUpController, IDisposable> s_Subscriptions = new Dictionary<LevelUpController, IDisposable>();
-        static readonly Action<LevelUpController> TryUpdateDoll =
-            AccessTools.MethodDelegate<Action<LevelUpController>>(
-                AccessTools.Method(typeof(LevelUpController), "TryUpdateDoll")
-            );
-
-        static readonly Func<LevelUpController, ReactiveCommand> GetLateUpdateCommand =
-            AccessTools.MethodDelegate<Func<LevelUpController, ReactiveCommand>>(
-                AccessTools.PropertyGetter(typeof(LevelUpController), "UpdateCommandOnLateUpdate")
-            );
         
         [HarmonyPatch(typeof(LevelUpController), nameof(LevelUpController.UpdateCommand), MethodType.Getter)]
         static class CreateCommand
         {
             // runs before vanilla getter. even if we fill m_UpdateCommand first, vanilla getter will see it's set
             // and just return it without Subscribing on its own
-            static void Prefix(LevelUpController __instance, ref ReactiveCommand ___m_UpdateCommand)
+            static void Prefix(LevelUpController __instance)
             {
-                if (___m_UpdateCommand != null) return; // skip if not first use
+                if (__instance.m_UpdateCommand != null) return; // skip if not first use
                 if (!Enabled) return;
 
                 if (__instance.Stopped)
                 {
-                    ___m_UpdateCommand = new ReactiveCommand();
+                    __instance.m_UpdateCommand = new ReactiveCommand();
                     return;
                 }
 
                 var controller = __instance;
                 var command = new ReactiveCommand();
-                ___m_UpdateCommand = command;
+                __instance.m_UpdateCommand = command;
 
                 // the only way I wrote this next line was by asking Claude to dump the vanilla getter's IL and converting it to c#
                 // equivalent code. This part does exactly what the game's subscription does, but it preserves the object 
                 // so it can be disposed after Stop
-                s_Subscriptions[controller] = GetLateUpdateCommand(controller)
+                s_Subscriptions[controller] = controller.UpdateCommandOnLateUpdate
                     .ObserveLastValueOnLateUpdate()
                     .Subscribe(_ =>
                     {
-                        TryUpdateDoll(controller);
+                        controller.TryUpdateDoll();
                         command.Execute();
                     });
             }

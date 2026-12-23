@@ -11,6 +11,9 @@ using UnityModManagerNet;
 
 namespace MoreResponsiveLevelUp
 {
+    #if DEBUG
+    [EnableReloading]
+    #endif
     public static class Main
     {
         public static UnityModManager.ModEntry.ModLogger Log;
@@ -18,6 +21,7 @@ namespace MoreResponsiveLevelUp
         public static bool Load(UnityModManager.ModEntry modEntry)
         {
             Log = modEntry.Logger;
+            Log.Log($"Using Harmony {typeof(Harmony).Assembly.GetName().Version}");
 
             var harmony = new Harmony(modEntry.Info.Id);
             harmony.PatchAll();
@@ -45,6 +49,12 @@ namespace MoreResponsiveLevelUp
                         " Roadmap: hide it instead of switching it off when you change pages"
                     );
                 };
+
+                modEntry.OnUnload = entry =>
+                {
+                    harmony.UnpatchAll(entry.Info.Id);
+                    return true;
+                };
             #endif
 
             Log.Log("Patches applied - class, feat and race details now update on click, not hover");
@@ -56,15 +66,14 @@ namespace MoreResponsiveLevelUp
     /************************* CLASS SELECTION ***************************/
     /*********************************************************************/
 
-    // Target: CharGenClassSelectorItemPCView.OnPointerEnter
-    [HarmonyPatch(typeof(CharGenClassSelectorItemPCView), "OnPointerEnter")]
+    [HarmonyPatch(typeof(CharGenClassSelectorItemPCView), nameof(CharGenClassSelectorItemPCView.OnPointerEnter))]
     static class NoDetailsOnClassHover
     {
         static bool Prefix() => false;
     }
     
     // Class panel no longer needs to reset when leaving hover preview
-    [HarmonyPatch(typeof(CharGenClassPhaseDetailedPCView), "OnPointerExit")]
+    [HarmonyPatch(typeof(CharGenClassPhaseDetailedPCView), nameof(CharGenClassPhaseDetailedPCView.OnPointerExit))]
     static class NoClassPanelRefreshOnExit
     {
         static bool Prefix() => false;
@@ -82,7 +91,7 @@ namespace MoreResponsiveLevelUp
     }
 
     // Leaving the race: don't rebuild details
-    [HarmonyPatch(typeof(CharGenRacePhaseDetailedPCView), "OnPointerExit")]
+    [HarmonyPatch(typeof(CharGenRacePhaseDetailedPCView), nameof(CharGenRacePhaseDetailedPCView.OnPointerExit))]
     static class NoRacePanelResetOnExit
     {
         static bool Prefix() => false;
@@ -147,7 +156,7 @@ namespace MoreResponsiveLevelUp
     }
 
     // Same as the class panel: leaving the feat list no longer rebuilds the details panel.
-    [HarmonyPatch(typeof(CharGenFeatureSelectorPhaseDetailedPCView), "OnPointerExit")]
+    [HarmonyPatch(typeof(CharGenFeatureSelectorPhaseDetailedPCView), nameof(CharGenFeatureSelectorPhaseDetailedPCView.OnPointerExit))]
     static class NoFeatPanelResetOnExit
     {
         static bool Prefix() => false;

@@ -1,4 +1,3 @@
-using System;
 using HarmonyLib;
 using Kingmaker.UI.MVVM._VM.CharGen.Phases.FeatureSelector;
 using Kingmaker.UnitLogic.Class.LevelUp;
@@ -17,25 +16,21 @@ namespace MoreResponsiveLevelUp
         // the controller whose unselect rebuild we may skip
         internal static LevelUpController Batch;
         internal static bool InUnselect;
-
-        internal static readonly Action<LevelUpController> UpdatePreview =
-            AccessTools.MethodDelegate<Action<LevelUpController>>(
-                AccessTools.Method(typeof(LevelUpController), "UpdatePreview")
-            );
     }
 
-    [HarmonyPatch(typeof(CharGenFeatureSelectorStateVM), "SetFeature")]
+    [HarmonyPatch(typeof(CharGenFeatureSelectorStateVM), nameof(CharGenFeatureSelectorStateVM.SetFeature))]
     static class MergeFeatureRebuilds_SetFeature
     {
-        static void Prefix(LevelUpController ___m_LevelUpController, out bool __state)
+        static void Prefix(CharGenFeatureSelectorStateVM __instance, out bool __state)
         {
             __state = false;
+            var controller = __instance.m_LevelUpController;
             if (!MergeFeatureRebuilds.Enabled
                 || MergeFeatureRebuilds.Batch != null
-                || ___m_LevelUpController == null
-                || ___m_LevelUpController.AutoCommit) return;
+                || controller == null
+                || controller.AutoCommit) return;
 
-            MergeFeatureRebuilds.Batch = ___m_LevelUpController;
+            MergeFeatureRebuilds.Batch = controller;
             __state = true;
         }
 
@@ -47,7 +42,7 @@ namespace MoreResponsiveLevelUp
             MergeFeatureRebuilds.Batch = null;
             MergeFeatureRebuilds.InUnselect = false;
 
-            try { MergeFeatureRebuilds.UpdatePreview(controller); }
+            try { controller.UpdatePreview(); }
             catch (Exception e) { Main.Log.Log($"MergeFeatureRebuilds: catch-up rebuild failed: {e.Message}"); }
 
             return __exception;
@@ -68,7 +63,7 @@ namespace MoreResponsiveLevelUp
         }
     }
 
-    [HarmonyPatch(typeof(LevelUpController), "UpdatePreview")]
+    [HarmonyPatch(typeof(LevelUpController), nameof(LevelUpController.UpdatePreview))]
     static class MergeFeatureRebuilds_UpdatePreview
     {
         static bool Prefix(LevelUpController __instance)

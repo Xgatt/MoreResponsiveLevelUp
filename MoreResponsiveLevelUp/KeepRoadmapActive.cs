@@ -10,20 +10,21 @@ namespace MoreResponsiveLevelUp
     // 
     // The game has an "always active" mode for FadeAnimator that lets it fade to invisible and stop
     // receiving clicks without switching the object off. Turning that on for the roadmap here.
-    [HarmonyPatch(typeof(CharGenProgressionView), "BindViewImplementation")]
+    [HarmonyPatch(typeof(CharGenProgressionView), nameof(CharGenProgressionView.BindViewImplementation))]
     static class KeepRoadmapActive
     {
         public static bool Enabled = true;
 
-        static void Prefix(FadeAnimator ___m_Animator)
+        static void Prefix(CharGenProgressionView __instance)
         {
-            if (___m_Animator == null) return;
-            ___m_Animator.SetAlwaysActive(Enabled);
+            FadeAnimator animator = __instance.m_Animator;
+            if (animator == null) return;
+            animator.SetAlwaysActive(Enabled);
 
             // In the always active mode, AppearAnimation won't switch roadmap on, so in case it's off
             // on first open or some other case, turn it on once ourselves.
-            if (Enabled && !___m_Animator.gameObject.activeSelf)
-                ___m_Animator.gameObject.SetActive(true);
+            if (Enabled && !animator.gameObject.activeSelf)
+                animator.gameObject.SetActive(true);
         }
     }
 }

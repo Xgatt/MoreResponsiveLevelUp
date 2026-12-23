@@ -1,14 +1,10 @@
-using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
 using HarmonyLib;
 using Kingmaker.Blueprints;
 using Kingmaker.UI.Common;
-using Kingmaker.UI.MVVM._PCView.ServiceWindows.CharacterInfo.Sections.Progression.Feats;
-using Kingmaker.UI.MVVM._PCView.ServiceWindows.CharacterInfo.Sections.Progression.Level;
 using Kingmaker.UI.MVVM._PCView.ServiceWindows.CharacterInfo.Sections.Progression.Main;
 using Kingmaker.UI.MVVM._VM.ServiceWindows.CharacterInfo.Sections.Progression.Feats;
 using Kingmaker.UI.MVVM._VM.ServiceWindows.CharacterInfo.Sections.Progression.Main;
@@ -23,7 +19,7 @@ namespace MoreResponsiveLevelUp
     //   their old viewmodel, and views are left alone
 
     // Data side
-    [HarmonyPatch(typeof(UnitProgressionVM), "RefreshData")]
+    [HarmonyPatch(typeof(UnitProgressionVM), nameof(UnitProgressionVM.RefreshData))]
     static class KeepRoadmapRowsData
     {
         public static bool Enabled = true;
@@ -128,29 +124,25 @@ namespace MoreResponsiveLevelUp
     }
 
     // view side: rebind only the row views whose view model changed
-    [HarmonyPatch(typeof(UnitProgressionView), "RefreshView")]
+    [HarmonyPatch(typeof(UnitProgressionView), nameof(UnitProgressionView.RefreshView))]
     static class KeepRoadmapRowsView
     {
-        static bool Prefix(UnitProgressionView __instance, bool ___m_Shown,
-                           LevelProgressionView ___m_LevelProgressionView,
-                           FeatProgressionView ___m_FeatProgressionView,
-                           WidgetListMVVM ___m_WidgetListClasses,
-                           WidgetListMVVM ___m_WidgetListSharedProgressions)
+        static bool Prefix(UnitProgressionView __instance)
         {
-            if (!KeepRoadmapRowsData.Enabled || !___m_Shown) return true;
+            if (!KeepRoadmapRowsData.Enabled || !__instance.m_Shown) return true;
             var vm = __instance.GetViewModel() as UnitProgressionVM;
             if (vm == null) return true;
 
             // row added or removed - since stuff may not line up, let base game behavior handle the layout
-            if (___m_WidgetListClasses.VisibleEntries.Count != vm.ClassProgressionVms.Count) return true;
-            if (___m_WidgetListSharedProgressions.VisibleEntries.Count != vm.SharedProgressionVms.Count) return true;
+            if (__instance.m_WidgetListClasses.VisibleEntries.Count != vm.ClassProgressionVms.Count) return true;
+            if (__instance.m_WidgetListSharedProgressions.VisibleEntries.Count != vm.SharedProgressionVms.Count) return true;
 
-            ___m_LevelProgressionView.Bind(vm.LevelProgressionVM);
-            if (___m_FeatProgressionView != null && !ReferenceEquals(___m_FeatProgressionView.GetViewModel(), vm.FeatProgressionVM))
-                ___m_FeatProgressionView.Bind(vm.FeatProgressionVM);
+            __instance.m_LevelProgressionView.Bind(vm.LevelProgressionVM);
+            if (__instance.m_FeatProgressionView != null && !ReferenceEquals(__instance.m_FeatProgressionView.GetViewModel(), vm.FeatProgressionVM))
+                __instance.m_FeatProgressionView.Bind(vm.FeatProgressionVM);
             
-            RebindChanged(___m_WidgetListClasses, vm.ClassProgressionVms);
-            RebindChanged(___m_WidgetListSharedProgressions, vm.SharedProgressionVms);
+            RebindChanged(__instance.m_WidgetListClasses, vm.ClassProgressionVms);
+            RebindChanged(__instance.m_WidgetListSharedProgressions, vm.SharedProgressionVms);
             return false;
         }
 
